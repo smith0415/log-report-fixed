@@ -1,0 +1,32 @@
+artifacts = ["/app/report.json"]
+
+[task]
+name = "dynamo/log-report"
+description = "Parse an Apache-style access log into a small JSON summary report."
+
+[metadata]
+category = "data_processing_and_etl"
+subcategory = "text_processing"
+task_objective = ["transform", "generate"]
+artifact_type = ["text_or_log_file", "generated_output_artifact"]
+expert_time_estimate_hours = 0.3
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+difficulty_explanation = "The agent must parse each access log line, count total requests, count unique client IPs, and find the single most requested path. It has to read the client IP from the first field and pull the path from the quoted request line (the token after the HTTP method), then aggregate correctly across all lines."
+solution_explanation = "Read /app/access.log line by line. Count each non-empty line as one request. Take the first whitespace field as the client IP and count how many are unique. Extract the request path from the quoted request (the token after GET/POST/PUT/DELETE/HEAD/PATCH) and pick the most common one as top_path. Write total_requests, unique_ips, and top_path to /app/report.json as JSON."
+verification_explanation = "The verifier loads /app/report.json and checks it is a JSON object with exactly the keys total_requests, unique_ips, top_path. It asserts the real computed values from the fixed log: total_requests == 6, unique_ips == 3, and top_path == /index.html. A file that only exists or carries wrong numbers fails, and a no-op agent that writes nothing fails."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
